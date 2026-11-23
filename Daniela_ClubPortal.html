@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Club Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--paper:#fff;--ink:#222;--mute:#666;--line:#2b2b2b;--soft:#efece4;--green:#2f8f46;--red:#c8323c;--blue:#2f6fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1d;--paper:#262628;--ink:#eee;--mute:#aaa;--line:#cfcfcf;--soft:#333336;--green:#5cc477;--red:#ff6b74;--blue:#7ab4f0}}
+:root[data-theme="dark"]{--bg:#1b1b1d;--paper:#262628;--ink:#eee;--mute:#aaa;--line:#cfcfcf;--soft:#333336;--green:#5cc477;--red:#ff6b74;--blue:#7ab4f0}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS",system-ui,sans-serif;font-size:18px;display:flex;justify-content:center;padding:16px}
+#phone{width:100%;max-width:400px;min-height:640px;background:var(--paper);border:2.5px solid var(--line);border-radius:34px;padding:18px;display:flex;flex-direction:column;position:relative}
+h1,h2,h3,p{margin:0}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.search{flex:1;display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:4px;padding:5px 8px;background:var(--paper)}
+.search input{border:0;outline:0;background:transparent;color:var(--ink);font:inherit;width:100%;font-size:15px}
+.icon{width:42px;height:42px;border:2px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:20px;padding:0}
+.center{text-align:center}
+.avatar{width:130px;height:130px;border:2.5px solid var(--line);border-radius:50%;margin:14px auto 22px;display:grid;place-items:center;font-size:60px}
+input.f,select.f,textarea.f{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:7px;padding:8px 10px;margin:4px 0 2px}
+label.l{display:block;margin-top:10px}
+.hint{color:var(--mute);font-size:15px}
+.err{color:var(--red);font-size:16px;min-height:0}
+.btn{font:inherit;color:var(--ink);background:var(--paper);border:2.5px solid var(--line);border-radius:10px;padding:8px 16px;cursor:pointer;margin-top:12px}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn.full{width:100%}
+.btn.red{border-color:var(--red);color:var(--red)}
+.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--green)}
+.card{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:20px;padding:10px;margin-bottom:12px;cursor:pointer;background:var(--paper);color:var(--ink);font:inherit;text-align:left;width:100%}
+.pic{flex:none;width:84px;height:84px;border:2px solid var(--line);border-radius:18px;display:grid;place-items:center;font-size:42px;background:var(--soft)}
+.pic.big{width:110px;height:110px;font-size:58px}
+.card b{font-weight:400;font-size:20px;display:block}
+.cap{text-transform:capitalize}
+.reg{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.reg div{font-size:16px}
+.dialog{border:2.5px solid var(--line);border-radius:16px;margin:60px 4px 0;overflow:hidden}
+.dialog p{padding:18px 14px}
+.dialog .row{display:flex;border-top:2.5px solid var(--line)}
+.dialog .row button{flex:1;font:inherit;background:var(--paper);border:0;padding:12px;cursor:pointer;color:var(--green)}
+.dialog .row button+button{border-left:2.5px solid var(--line);color:var(--red)}
+.nav{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.nav .btn{flex:1;margin-top:0;padding:6px 4px;font-size:16px}
+.back{align-self:flex-start;margin:0 0 8px;padding:2px 12px}
+.row2{display:flex;gap:8px}
+.note{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:16px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="phone"><div id="app"></div></div>
+<script>
+// ===== Settings (from the student's Python, Block A) =====
+const PORTAL_TITLE="Student Club Portal", SCHOOL_NAME="Aveley High School", TAGLINE="Find a club. Join in.";
+const MIN_PASSWORD_LENGTH=3, MAX_ATTEMPTS=3;
+const CLUBS=[
+{name:"Art club",day:"tuesday",location:"Art class",places:35,icon:"🎨",description:"learn to create sculptures and drawings",more_info:"Art Club is a relaxed space to draw, paint and design. Each term has a theme. You will try new techniques and make work for the school gallery wall. people can connect and share stories together, while creating wonderful artworks for display."},
+{name:"Sports Club",day:"Monday",location:"Oval",places:20,icon:"⚽",description:"Play fun sports games with friends",more_info:"In Sports club you have the oportunity to verse other schools in sporting events. The club is a safe place for people to connect through sports and make new friendships that last."},
+{name:"Technology Club",day:"tuesday",location:"Digital tech",places:20,icon:"🤖",description:"learn to code and build robots",more_info:"technology club gives students lessons on coding in depth, and how to build robots. Students will show their new robots in show cases, and even have the oportunity to go to other schools."},
+{name:"Drama club",day:"Wednesday",location:"PAT",places:15,icon:"🎭",description:"Build expireience for plays and other parts of drama",more_info:"Students will get to take part in plays and productions in school. They will learn key skills for acting and presenting, as well as creating friendships with other kids. At the end of the year a party is held for the students to celebrate their achievents."},
+{name:"Gardening Club",day:"Friday",location:"Science",places:10,icon:"🌱",description:"learn how to grow plants",more_info:"Gardening club is a chance for students to learn how to grow plants and care for them. Every friday, meeting in the Science class, the students will learn about new plants and how much nutrition they need. We will water and care for the garden all while creating friendships and exprerience."},
+{name:"Cooking club",day:"Thursday",location:"Home Ecenomics",places:15,icon:"🍳",description:"learn recipes and connect through food",more_info:"Seperated, and together, students in cooking club will get to learn new recipes and techniques for their dishes. They will cook alone for some of the time, to show their individual skills, but after a while, will get to share the plate with their friends."},
+{name:"Movie Club",day:"friday",location:"English upstairs",places:20,icon:"🎬",description:"watch movies and analise scenes",more_info:"Together, in movie club, Students will watch classic movies and well as new ones, to compare how times have changed in production. We will analise the films after every movie, and spend time understanding cinematography, production, screen writing and budgeting in films."}
+];
+const FIELDS=[
+{key:"username_",label:"Username",type:"text",required:true},
+{key:"age",label:"Age",type:"number",required:true,hint:"7-12"},
+{key:"email_address",label:"Email address",type:"email",required:true},
+{key:"year_group",label:"Year Group",type:"number",required:true,hint:"7-12"},
+{key:"why_do_you_want_to_join",label:"Why do you want to join",type:"text",required:false}
+];
+const SEARCH_FIELDS=["username_","email_address","why_do_you_want_to_join"];
+const FILTER_FIELDS=["club","age","year_group"];
+const EMAIL_KEY="email_address";
+
+// ===== Your functions (Block B): same checks and messages as the Python =====
+function validate_username_(t){
+ if(t.length<2)return "Please enter at least 2 characters.";
+ if(t.length>40)return "Please keep it to 40 characters or fewer.";
+ if(!/^[\p{L}\s'\-]+$/u.test(t)||t.replace(/[\s'\-]/g,"")==="")return "Please use letters, spaces, hyphens and apostrophes only.";
+ return "";}
+function validate_age(t){
+ if(!/^\d+$/.test(t))return "Please type a whole number, like 8.";
+ const n=parseInt(t,10);
+ if(n<7)return "Please enter a number of 7 or more.";
+ if(n>12)return "Please enter a number of 12 or less.";
+ return "";}
+function validate_email_address(t){
+ if(t.includes(" "))return "An email address cannot contain spaces.";
+ if(t.split("@").length-1!==1)return "An email address needs exactly one @ symbol.";
+ const [name,domain]=t.split("@");
+ if(name===""||!domain.includes(".")||domain.startsWith(".")||domain.endsWith("."))return "Please use a format like name@school.edu.au";
+ return "";}
+function validate_year_group(t){
+ if(!/^\d+$/.test(t))return "Please type a whole number, like 8.";
+ const n=parseInt(t,10);
+ if(n<0)return "Please enter a number of 0 or more.";
+ if(n>100)return "Please enter a number of 100 or less.";
+ return "";}
+function validate_why_do_you_want_to_join(t){
+ if(t.length>200)return "Please keep it to 200 characters or fewer.";
+ return "";}
+function validate_password(p,min){
+ if(p.length<min)return `Your password needs at least ${min} characters.`;
+ if(p.includes(" "))return "Your password cannot contain spaces.";
+ if(!/\d/.test(p))return "Your password needs at least one number.";
+ return "";}
+const CHECKS={username_:validate_username_,age:validate_age,email_address:validate_email_address,year_group:validate_year_group,why_do_you_want_to_join:validate_why_do_you_want_to_join};
+function username_error(users,u){
+ if(u.length<3||u.length>20)return "Your username needs 3 to 20 characters.";
+ if(u.includes(" "))return "Your username cannot contain spaces.";
+ if(users.some(x=>x.username===u.toLowerCase()))return "That username is already taken.";
+ return "";}
+function is_duplicate(regs,email,club){return regs.some(r=>r.club===club&&String(r[EMAIL_KEY]||"").toLowerCase()===email.toLowerCase());}
+
+// ===== Storage (Block C): saved in this browser =====
+const mem={};
+function load(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return mem[k]||[];}
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+async function hash_password(p){
+ try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+ catch(e){let h=5381;for(const c of p)h=((h<<5)+h+c.charCodeAt(0))>>>0;return "fb"+h;}}
+const display_value=v=>v===true?"Yes":v===false?"No":(v===null||v===undefined||v==="")?"-":String(v);
+const label_for=k=>k==="club"?"Club":(FIELDS.find(f=>f.key===k)||{label:k}).label;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function convert_value(f,t){return f.type==="number"?parseInt(t,10):f.type==="email"?t.toLowerCase():t;}
+
+// ===== App state and screens =====
+const S={user:null,screen:"login",club:null,attempts:0,locked:false,useAccount:false,draft:{},errors:{},q:"",rq:"",fkey:"club",fval:"",confirmDel:null,saved:null,msg:""};
+const $=id=>document.getElementById(id);
+const app=$("app");
+function go(s){S.screen=s;S.msg="";render();}
+function remembered(){try{return localStorage.getItem("remembered_user")||""}catch(e){return ""}}
+
+function nav(){return `<div class="nav"><button class="btn" onclick="go('clubs')">Clubs</button><button class="btn" onclick="go('regs')">Registrations</button><button class="btn" onclick="logout()">Log out</button></div>`;}
+function logout(){S.user=null;S.attempts=0;S.locked=false;go("login");}
+
+function login(){
+ const rem=remembered();
+ if(S.locked)return `<div class="center"><div class="avatar">🔒</div><p class="err">Too many failed attempts. The portal is locked.</p><button class="btn main" onclick="S.attempts=0;S.locked=false;go('login')">Start again</button></div>`;
+ return `<div class="center"><h2>${esc(PORTAL_TITLE)}</h2><p class="hint">${esc(SCHOOL_NAME)} - ${esc(TAGLINE)}</p><div class="avatar">👤</div></div>
+ <input class="f" id="u" placeholder="Enter Username" autocomplete="username" value="${esc(rem)}">
+ <input class="f" id="p" type="password" placeholder="Enter Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+ <button class="link" onclick="S.msg='Forgot your password? Ask your teacher for help.';render()">Forgot password?</button>
+ <p class="err">${esc(S.msg)}</p>
+ <label class="check"><input type="checkbox" id="rem" ${rem?"checked":""}> save username for later</label>
+ <button class="btn main full" onclick="doLogin()">Log in</button>
+ <button class="btn full" onclick="S.msg='';go('create')">Create an account</button>`;}
+async function doLogin(){
+ const u=$("u").value.trim(),p=$("p").value,users=load("users");
+ if(users.length===0){S.msg="There are no accounts yet. Please create one first.";return render();}
+ const h=await hash_password(p);
+ if(users.some(x=>x.username===u.toLowerCase()&&x.password_hash===h)){
+  try{$("rem").checked?localStorage.setItem("remembered_user",u.toLowerCase()):localStorage.removeItem("remembered_user")}catch(e){}
+  S.user=u.toLowerCase();S.attempts=0;return go("clubs");}
+ S.attempts++;const left=MAX_ATTEMPTS-S.attempts;
+ if(left<=0){S.locked=true;S.msg="";}else S.msg=`Incorrect username or password. ${left} attempt(s) left.`;
+ render();}
+
+function create(){return `<button class="btn back" onclick="go('login')">← Back</button><h2>Create an account</h2>
+ <label class="l">Choose a username</label><input class="f" id="cu" autocomplete="username"><label class="l">Choose a password</label><input class="f" id="cp" type="password" autocomplete="new-password"><p class="hint">At least ${MIN_PASSWORD_LENGTH} characters, one number, no spaces.</p>
+ <label class="l">Type the password again</label><input class="f" id="cp2" type="password" autocomplete="new-password">
+ <p class="err">${esc(S.msg)}</p><button class="btn main full" onclick="doCreate()">Create account</button>`;}
+async function doCreate(){
+ const u=$("cu").value.trim(),p=$("cp").value,p2=$("cp2").value,users=load("users");
+ let e=username_error(users,u)||validate_password(p,MIN_PASSWORD_LENGTH);
+ if(!e&&p!==p2)e="The passwords did not match. Try again.";
+ if(e){S.msg="Error: "+e;return render();}
+ users.push({username:u.toLowerCase(),password_hash:await hash_password(p)});save("users",users);
+ S.user=u.toLowerCase();go("clubs");}
+
+function clubs(){
+ const q=S.q.toLowerCase();
+ const regs=load("registrations");
+ const list=CLUBS.map((c,i)=>[c,i]).filter(([c])=>(c.name+" "+c.description+" "+c.day).toLowerCase().includes(q));
+ return `<div class="top"><div class="search">🔍<input id="cs" placeholder="Search" value="${esc(S.q)}" oninput="S.q=this.value;keepFocus('cs')"></div><button class="icon" title="Signed in as ${esc(S.user)}" onclick="go('regs')">👤</button></div>
+ <p class="hint" style="margin-bottom:8px">Logged in as ${esc(S.user)}</p>
+ ${list.map(([c,i])=>{const left=c.places-regs.filter(r=>r.club===c.name).length;return `<button class="card" onclick="openClub(${i})"><div class="pic">${c.icon}</div><div><b>${esc(c.name)}</b><span class="cap">${esc(c.day)}</span><br><span class="hint">${left} of ${c.places} places</span></div></button>`}).join("")||'<p class="hint">No clubs match. Try a shorter word.</p>'}
+ ${nav()}`;}
+function keepFocus(id){render();const el=$(id);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
+function openClub(i){S.club=CLUBS[i];S.useAccount=false;S.draft={};S.errors={};go("detail");}
+
+function detail(){const c=S.club;
+ return `<button class="btn back" onclick="go('clubs')">← Back</button>
+ <div class="row2" style="align-items:center"><div class="pic big">${c.icon}</div><div><h2>${esc(c.name)}</h2><p class="cap">${esc(c.day)}</p><p class="hint">${esc(c.location)}</p></div></div>
+ <p style="margin-top:12px"><i>${esc(c.description)}</i></p>
+ <p style="margin-top:10px">${esc(c.more_info)}</p>
+ <p style="margin-top:10px">Meets: <span class="cap">${esc(c.day)}</span> at ${esc(c.location)}</p>
+ <label class="check"><input type="checkbox" ${S.useAccount?"checked":""} onchange="S.useAccount=this.checked"> <span style="color:var(--green)">sign up using account</span></label>
+ <button class="btn main full" onclick="startForm()">Register for this club</button>`;}
+function startForm(){S.draft={};S.errors={};if(S.useAccount&&!validate_username_(S.user))S.draft.username_=S.user;go("form");}
+
+function form(){const c=S.club;
+ return `<button class="btn back" onclick="go('detail')">← Back</button><h2>${esc(c.name)} registration</h2>
+ ${FIELDS.map(f=>{const hint=f.type==="number"?` (${f.hint})`:!f.required?" (optional)":"";
+  return `<label class="l">${esc(f.label)}${hint}</label><input class="f" data-k="${f.key}" value="${esc(S.draft[f.key]||"")}"><div class="err">${esc(S.errors[f.key]||"")}</div>`}).join("")}
+ <p class="err">${esc(S.msg)}</p><button class="btn main full" onclick="submitForm()">Continue</button>`;}
+function submitForm(){
+ S.errors={};S.msg="";
+ document.querySelectorAll("[data-k]").forEach(el=>{
+  const k=el.dataset.k,f=FIELDS.find(x=>x.key===k),t=el.value.trim();S.draft[k]=t;
+  if(t===""){if(f.required)S.errors[k]="Error: this cannot be left blank.";return;}
+  const e=CHECKS[k](t);if(e)S.errors[k]="Error: "+e;});
+ if(Object.keys(S.errors).length)return render();
+ if(is_duplicate(load("registrations"),S.draft[EMAIL_KEY],S.club.name)){S.msg="That email is already registered for this club.";return render();}
+ go("confirm");}
+
+function confirmScreen(){return `<div class="dialog"><p>Register for ${esc(S.club.name)}? Sign up using account <b>${esc(S.user)}</b>.</p><div class="row"><button onclick="doSave()">yes</button><button onclick="go('form')">go back</button></div></div>`;}
+function doSave(){
+ const regs=load("registrations"),rec={club:S.club.name};
+ FIELDS.forEach(f=>{const t=S.draft[f.key]||"";rec[f.key]=t===""?"":convert_value(f,t);});
+ rec.id=regs.reduce((m,r)=>Math.max(m,r.id),0)+1;rec.date=new Date().toISOString().slice(0,10);
+ regs.push(rec);save("registrations",regs);S.saved=rec;go("done");}
+function done(){return `<div class="dialog"><p style="color:var(--green)">Successfully signed up for ${esc(S.saved.club)} using account ${esc(S.user)}.<br>Registration successful! Your ID is ${S.saved.id}.</p><div class="row"><button onclick="go('regs')">view</button><button onclick="go('clubs')">clubs</button></div></div>`;}
+
+function regs(){
+ const all=load("registrations");let res=all;
+ const words=S.rq.toLowerCase().split(/\s+/).filter(Boolean);
+ if(words.length)res=res.filter(r=>{const s=SEARCH_FIELDS.map(k=>display_value(r[k]).toLowerCase()).join(" ");return words.every(w=>s.includes(w));});
+ if(S.fval)res=res.filter(r=>display_value(r[S.fkey]).toLowerCase()===S.fval.toLowerCase());
+ const vals=[...new Set(all.map(r=>display_value(r[S.fkey])))].sort();
+ return `<div class="top"><div class="search">🔍<input id="rs" placeholder="Search ${SEARCH_FIELDS.map(label_for).join(", ")}" value="${esc(S.rq)}" oninput="S.rq=this.value;keepFocus('rs')"></div></div>
+ <div class="row2"><select class="f" onchange="S.fkey=this.value;S.fval='';render()">${FILTER_FIELDS.map(k=>`<option value="${k}" ${k===S.fkey?"selected":""}>${esc(label_for(k))}</option>`).join("")}</select>
+ <select class="f" onchange="S.fval=this.value;render()"><option value="">All</option>${vals.map(v=>`<option ${v===S.fval?"selected":""}>${esc(v)}</option>`).join("")}</select></div>
+ <p class="hint" style="margin:8px 0">Showing ${res.length} of ${all.length} registration(s).</p>
+ ${res.map(r=>`<div class="reg"><b>ID ${r.id}: ${esc(r.club)}</b>${FIELDS.map(f=>`<div>${esc(f.label)}: ${esc(display_value(r[f.key]))}</div>`).join("")}<div>Registered on: ${esc(r.date)}</div>
+  ${S.confirmDel===r.id?`<div class="row2"><button class="btn red" onclick="delReg(${r.id})">Yes, delete</button><button class="btn" onclick="S.confirmDel=null;render()">Cancel</button></div>`:`<button class="btn red" style="padding:2px 12px;margin-top:8px" onclick="S.confirmDel=${r.id};render()">Delete</button>`}</div>`).join("")||`<p class="hint">${all.length?"No matches. Try a shorter word or check the spelling.":"Nothing saved yet. Choose a club to register."}</p>`}
+ ${nav()}`;}
+function delReg(id){save("registrations",load("registrations").filter(r=>r.id!==id));S.confirmDel=null;render();}
+
+function render(){
+ const m={login,create,clubs,detail,form,confirm:confirmScreen,done,regs};
+ app.innerHTML=m[S.screen]();window.scrollTo(0,0);
+}
+render();
+</script>
+</body>
+</html>
